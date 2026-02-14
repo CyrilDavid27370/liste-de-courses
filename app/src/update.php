@@ -1,8 +1,13 @@
 <?php
+    session_start();
 
     if (!isset($_GET['id'])) {
     header("location:/index.php");
     exit;
+    }
+
+    if (empty($session['csrt_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
 
     $id = $_GET['id'];
@@ -15,15 +20,22 @@
     $request->closeCursor();
     
     if(!empty($_POST)) {
+
+        if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("Erreur CSRF");
+    }
+
     $name = $_POST['item'];
 
-    $sql = "UPDATE product SET name = :name WHERE id=:id";
-    $request = $pdo->prepare($sql);
-    $request->execute([
+    if (!empty($name)) {
+        $sql = "UPDATE product SET name = :name WHERE id=:id";
+        $request = $pdo->prepare($sql);
+        $request->execute([
             'id' => $id,
             'name' => $name,
         ]);
         $request->closeCursor();
+    }
 
         header("location:/index.php");
         exit;
@@ -40,7 +52,8 @@
 </head>
 <body>
     <h1>Modifier le produit</h1>
-    <form action="update.php?id=<?= $id ?>" method="post">             
+    <form action="update.php?id=<?= $id ?>" method="post">
+        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">                     
         <label for="product">Produit : </label>
         <input type="text" name="item" value="<?= $product['name'] ?>">
         <input type="submit" value="Modifier">
