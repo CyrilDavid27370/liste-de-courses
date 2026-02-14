@@ -6,7 +6,7 @@
     exit;
     }
 
-    if (empty($session['csrt_token'])) {
+    if (empty($session['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
 
@@ -48,6 +48,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/style.css">
     <title>Modifier</title>
 </head>
 <body>

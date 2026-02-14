@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-if (empty($session['csrt_token'])) {
+if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
@@ -19,6 +19,7 @@ $request->closeCursor();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/style.css">
     <title>Liste de courses</title>
 </head>
 <body>
