@@ -1,12 +1,34 @@
 <?php
-// dans index.php mettre un lien sur ✏️ qui redirige ici (src/update.php) en envoyant l'id du produit à updater
-// Récupérer l'id du produit à updater
-// Récupérer ce produit dans la BDD
-// Injecter la nom du produit dans le formulaire
 
-// Si le formulaire est soumis, récupérer la saisie de l'utilisateur
-// updater la saisie dans la BDD
-// Rediriger vers la index.php
+    if (!isset($_GET['id'])) {
+    header("location:/index.php");
+    exit;
+    }
+
+    $id = $_GET['id'];
+
+    $pdo = new PDO('mysql:dbname=courses;host=mysql;charset=UTF8', 'user', 'pwd');
+    $sql = "SELECT * FROM product WHERE id = :id";
+    $request = $pdo->prepare($sql);
+    $request->execute(['id' => $id]);
+    $product = $request->fetch(PDO::FETCH_ASSOC);
+    $request->closeCursor();
+    
+    if(!empty($_POST)) {
+    $name = $_POST['item'];
+
+    $sql = "UPDATE product SET name = :name WHERE id=:id";
+    $request = $pdo->prepare($sql);
+    $request->execute([
+            'id' => $id,
+            'name' => $name,
+        ]);
+        $request->closeCursor();
+
+        header("location:/index.php");
+        exit;
+    }
+    
 ?>
 
 <!DOCTYPE html>
@@ -18,9 +40,9 @@
 </head>
 <body>
     <h1>Modifier le produit</h1>
-    <form action="update.php?id=????" method="post">            <!-- Il faut ici renseigner dynamiquement id -->
+    <form action="update.php?id=<?= $id ?>" method="post">             
         <label for="product">Produit : </label>
-        <input type="text" name="item" value="">
+        <input type="text" name="item" value="<?= $product['name'] ?>">
         <input type="submit" value="Modifier">
     </form>
     <a href="../index.php">Retour à l'accueil</a>
